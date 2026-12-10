@@ -173,8 +173,6 @@ def main():
     snake = Snake()
     apple = Apple()
 
-    # while True:
-    #     clock.tick(SPEED)
     while True:
         clock.tick(SPEED)
 
