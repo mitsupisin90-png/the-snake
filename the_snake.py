@@ -1,12 +1,7 @@
-import os
 from random import choice, randint
 
 import pygame
 
-# Используем фиктивный аудиодрайвер SDL, чтобы избежать зависаний
-# при инициализации Pygame в окружении без аудиоустройства.
-
-os.environ.setdefault('SDL_AUDIODRIVER', 'dummy')
 
 # Константы для размеров поля и сетки:
 SCREEN_WIDTH, SCREEN_HEIGHT = 640, 480
