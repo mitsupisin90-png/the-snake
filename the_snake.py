@@ -37,6 +37,7 @@ BOARD_BACKGROUND_COLOR = (0, 0, 0)
 BORDER_COLOR = (93, 216, 228)
 APPLE_COLOR = (255, 0, 0)
 SNAKE_COLOR = (0, 255, 0)
+DEFAULT_COLOR = (255, 0, 255)
 
 # Скорость движения змейки:
 SPEED = 20
@@ -51,15 +52,15 @@ pygame.display.set_caption('Змейка')
 clock = pygame.time.Clock()
 
 
-# создаем классы объектов
 class GameObject:
     """
     Базовый класс игровых объектов
+
     Содержит общие атрибуты и методы для игровых объектов:
     позицию на игровом поле и отрисовку.
     """
 
-    def __init__(self, body_color=(255, 0, 255)):
+    def __init__(self, body_color=DEFAULT_COLOR):
         self.position = DEFAULT_POSITION
         self.body_color = body_color
 
@@ -68,6 +69,15 @@ class GameObject:
         raise NotImplementedError(
             'Метод draw() должен быть переопределён в дочернем классе.'
         )
+
+    def draw_cell(self, position, color=None):
+        """Отрисовывает одну ячейку игрового поля."""
+        if color is None:
+            color = self.body_color
+
+        rect = pygame.Rect(position, (GRID_SIZE, GRID_SIZE))
+        pygame.draw.rect(screen, color, rect)
+        pygame.draw.rect(screen, BORDER_COLOR, rect, 1)
 
 
 class Apple(GameObject):
@@ -95,9 +105,7 @@ class Apple(GameObject):
 
     def draw(self):
         """Отрисовывает яблоко."""
-        rect = pygame.Rect(self.position, (GRID_SIZE, GRID_SIZE))
-        pygame.draw.rect(screen, self.body_color, rect)
-        pygame.draw.rect(screen, BORDER_COLOR, rect, 1)
+        self.draw_cell(self.position)
 
 
 class Snake(GameObject):
@@ -138,18 +146,10 @@ class Snake(GameObject):
 
     def draw(self):
         """Отрисовывает змейку и очищает след от её хвоста."""
-        # Отрисовка головы змейки
-        head_rect = pygame.Rect(
-            self.get_head_position(),
-            (GRID_SIZE, GRID_SIZE)
-        )
-        pygame.draw.rect(screen, self.body_color, head_rect)
-        pygame.draw.rect(screen, BORDER_COLOR, head_rect, 1)
+        self.draw_cell(self.get_head_position())
 
-        # Затирание последнего сегмента
         if self.last:
-            last_rect = pygame.Rect(self.last, (GRID_SIZE, GRID_SIZE))
-            pygame.draw.rect(screen, BOARD_BACKGROUND_COLOR, last_rect)
+            self.draw_cell(self.last, BOARD_BACKGROUND_COLOR)
 
     def update_direction(self):
         """Обновляет направление движения змейки."""
@@ -166,7 +166,6 @@ class Snake(GameObject):
         self.last = None
 
 
-# Функция обработки действий пользователя
 def handle_keys(game_object):
     """Обрабатывает нажатия клавиш управления."""
     for event in pygame.event.get():
@@ -182,16 +181,13 @@ def handle_keys(game_object):
 
 def main():
     """Запускает игру «Змейка»."""
-    # Инициализация PyGame:
     pygame.init()
-    # Тут нужно создать экземпляры классов.
     snake = Snake()
     apple = Apple(snake.positions)
 
     while True:
         clock.tick(SPEED)
 
-        # Тут опишите основную логику игры.
         handle_keys(snake)
         snake.update_direction()
         snake.move()
